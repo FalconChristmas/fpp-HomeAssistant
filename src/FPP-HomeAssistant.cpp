@@ -109,24 +109,6 @@ public:
     void applyConfiguration() {
         LogInfo(VB_PLUGIN, "Initializing Home Assistant Plugin\n");
 
-        Json::Value root;
-        if (LoadJsonFromFile(FPP_DIR_CONFIG("/model-overlays.json"), root)) {
-            if (root.isMember("models")) {
-                overlayModelConfig = root["models"];
-            } else {
-                Json::Value emptyArray(Json::arrayValue);
-                overlayModelConfig = emptyArray;
-            }
-        } else {
-            Json::Value emptyArray(Json::arrayValue);
-            overlayModelConfig = emptyArray;
-        }
-
-        if (!LoadJsonFromFile(FPP_DIR_CONFIG("/gpio.json"), gpioConfig)) {
-            Json::Value emptyArray(Json::arrayValue);
-            gpioConfig = emptyArray;
-        }
-
         if (LoadJsonFromFile(FPP_DIR_CONFIG("/plugin.fpp-HomeAssistant.json"), config)) {
             normalizeConfig();
 
@@ -397,9 +379,6 @@ private:
 public:
 
 private:
-    Json::Value overlayModelConfig;
-    Json::Value gpioConfig;
-
     Json::Value lights;
     Json::Value gpios;
     Json::Value haSensors;
