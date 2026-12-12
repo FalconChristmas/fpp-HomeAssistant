@@ -42,6 +42,12 @@ var config = {};          // Plugin configuration
 
 var nameRegex = "^[-a-zA-Z0-9_][-a-zA-Z0-9_]*$";
 
+// A pin name such as "Exp.1" is not a valid device name, so the name a pin
+// gets by default swaps anything nameRegex does not allow for a hyphen.
+function DefaultDeviceName(pin) {
+    return String(pin).replace(/[^-a-zA-Z0-9_]/g, '-');
+}
+
 // From https://www.home-assistant.io/integrations/binary_sensor/#device-class
 function getBinarySensorDeviceClassSelect(currentValue, mode) {
     var deviceClasses = [ 'None', 'battery', 'battery_charging', 'carbon_monoxide', 'cold', 'connectivity', 'door', 'garage_door', 'gas', 'heat', 'light', 'lock', 'moisture', 'motion', 'moving', 'occupancy', 'opening', 'plug', 'power', 'presence', 'problem', 'running', 'safety', 'smoke', 'sound', 'tamper', 'update', 'vibration', 'window' ];
@@ -279,8 +285,8 @@ function SaveHAConfig() {
         pin.DeviceName = $(this).find('.deviceName').val().trim();
 
         if (pin.DeviceName == '') {
-            pin.DeviceName = pin.Pin;
-            $(this).find('.deviceName').val(pin.Pin);
+            pin.DeviceName = DefaultDeviceName(pin.Pin);
+            $(this).find('.deviceName').val(pin.DeviceName);
         }
 
         if (!RegexCheckData(nameRegex, pin.DeviceName, "GPIO HA Device Name must contain only Letters, Numbers, Underscrores, and Hyphens")) {
@@ -517,7 +523,7 @@ function LoadConfig() {
                 (config['gpios'].hasOwnProperty(fppGPIOs[i].pin)))
                 row += config['gpios'][fppGPIOs[i].pin].DeviceName;
             else
-                row += fppGPIOs[i].pin;
+                row += DefaultDeviceName(fppGPIOs[i].pin);
 
             row += "' /></td>";
 

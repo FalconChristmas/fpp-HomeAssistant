@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <unistd.h>
 #include <errno.h>
 #include <mutex>
@@ -239,7 +240,14 @@ public:
                 for (unsigned int i = 0; i < gpioNames.size(); i++) {
                     std::string deviceName = config["gpios"][gpioNames[i]]["DeviceName"].asString();
                     if (deviceName == "") {
+                        // Same rule as the setup page: a pin name such as
+                        // "Exp.1" is not a valid device name as it stands.
                         deviceName = gpioNames[i];
+                        for (auto &c : deviceName) {
+                            if (!isalnum((unsigned char)c) && c != '-' && c != '_') {
+                                c = '-';
+                            }
+                        }
                         config["gpios"][gpioNames[i]]["DeviceName"] = deviceName;
                     }
                     gpios[deviceName] = config["gpios"][gpioNames[i]];
